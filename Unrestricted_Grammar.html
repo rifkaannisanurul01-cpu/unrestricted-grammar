@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unrestricted Grammar (Tipe 0) — Teori Bahasa dan Automata</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fcfbfd;--surface:#ffffff;--ink:#2f2c3d;--mute:#706c84;--line:#ebe6f0;
+  --h0:#f6dbe5;--h1:#dce5f6;
+  --t0:#cc6f90;--t0s:#fbeff3;--t1:#6a87c0;--t1s:#eff3fa;
+  --t2:#c47a96;--t2s:#fbf4f7;--t3:#6d88be;--t3s:#f4f7fb;
+  --vi:#8d7bbd;--vis:#f3f0f9;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#17141f;--surface:#201c2a;--ink:#efeaf8;--mute:#b0aac4;--line:#332e43;
+    --h0:#3a2838;--h1:#26324d;
+    --t0:#f0a0bf;--t0s:#2d2230;--t1:#8fb0f2;--t1s:#222a3d;
+    --t2:#e39bb8;--t2s:#272029;--t3:#92b2f2;--t3s:#1f2533;
+    --vi:#b7a6ee;--vis:#2b2740
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17141f;--surface:#201c2a;--ink:#efeaf8;--mute:#b0aac4;--line:#332e43;
+  --h0:#3a2838;--h1:#26324d;
+  --t0:#f0a0bf;--t0s:#2d2230;--t1:#8fb0f2;--t1s:#222a3d;
+  --t2:#e39bb8;--t2s:#272029;--t3:#92b2f2;--t3s:#1f2533;
+  --vi:#b7a6ee;--vis:#2b2740
+}
+html{scroll-behavior:smooth;scroll-padding-top:calc(16px + env(safe-area-inset-top,0px))}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Nunito,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:0 18px 60px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.2;margin:0}
+
+.hero{margin:0 -18px 24px;padding:52px 24px 40px;color:var(--ink);background:linear-gradient(135deg,var(--h0),var(--h1))}
+.hero-inner{max-width:860px;margin:0 auto}
+.student-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.student-pill{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:.9rem;font-weight:700}
+.hero h1{font-size:clamp(2rem,7vw,3.2rem);font-weight:800}
+.hero p{margin:12px 0 0;max-width:52ch;opacity:.95;font-size:1.08rem}
+.hero-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:20px}
+.rule{display:inline-block;padding:8px 16px;border-radius:99px;background:var(--surface);color:var(--ink);font-weight:800;font-size:1.1rem}
+.btn-video{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:99px;background:var(--vi);color:#ffffff;text-decoration:none;font-weight:800;font-size:.95rem}
+
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
+nav a{padding:7px 14px;border-radius:99px;text-decoration:none;font-weight:800;font-size:.9rem;color:var(--ink)}
+nav a:nth-child(1){background:var(--t0s)}
+nav a:nth-child(2){background:var(--t1s)}
+nav a:nth-child(3){background:var(--t2s)}
+nav a:nth-child(4){background:var(--vis)}
+nav a:nth-child(5){background:var(--t3s)}
+
+section{margin:0 0 44px}
+h2{font-size:1.65rem;margin-bottom:6px;padding-left:14px;border-left:8px solid var(--c)}
+.q{color:var(--mute);font-style:italic;margin:0 0 16px 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card b.sym{display:block;font:800 1.9rem Fraunces,serif;color:var(--c)}
+.card small{color:var(--mute)}
+.call{border-radius:14px;padding:14px 18px;margin:16px 0;background:var(--cs);border-left:6px solid var(--c)}
+.call b{color:var(--ink)}
+code,.m{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--cs,var(--vis));padding:2px 7px;border-radius:6px;font-weight:700}
+.big{font:800 1.5rem Fraunces,serif;text-align:center;padding:16px;border-radius:14px;background:var(--t0s);color:var(--ink);border:2px solid var(--t0);margin:14px 0}
+
+.nest{display:flex;align-items:center;justify-content:center;margin:20px 0}
+.nest div{border-radius:22px;padding:28px 16px 14px;text-align:center;font-weight:800;font-size:.85rem;border:3px solid var(--c);background:var(--cs);color:var(--ink);width:100%}
+.nest div div{margin-top:8px;width:94%;margin-inline:auto}
+.nest span{display:block;font-size:.8rem;font-weight:600;margin-top:2px}
+
+.tw{overflow-x:auto;margin:16px 0;border-radius:14px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:640px;background:var(--surface);font-size:.92rem}
+th{background:var(--t1s);color:var(--ink);border-bottom:2px solid var(--t1);text-align:left;padding:10px 12px}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:800;color:var(--ink);border:1.5px solid var(--c);background:var(--cs);white-space:nowrap}
+
+.t0{--c:var(--t0);--cs:var(--t0s)}
+.t1{--c:var(--t1);--cs:var(--t1s)}
+.t2{--c:var(--t2);--cs:var(--t2s)}
+.t3{--c:var(--t3);--cs:var(--t3s)}
+.vi{--c:var(--vi);--cs:var(--vis)}
+
+.vs{display:grid;gap:12px;margin:14px 0}
+.steps{display:grid;gap:10px;margin:14px 0}
+.step{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.step i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--cs);border:2px solid var(--c);color:var(--ink);display:grid;place-items:center;font:800 1rem Fraunces,serif;font-style:normal}
+
+.deriv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-weight:800}
+.deriv .m{font-size:1.15rem;padding:6px 14px}
+.deriv em{font-style:normal;color:var(--mute);font-size:.82rem}
+
+.tape{display:flex;gap:4px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.tape span{width:38px;height:44px;display:grid;place-items:center;border:2px solid var(--vi);border-radius:8px;background:var(--surface);font:800 1.1rem ui-monospace,monospace}
+.tape span.h{background:var(--vis);color:var(--ink);transform:translateY(-6px)}
+
+.video-box{background:var(--surface);border:2px solid var(--t3);border-radius:16px;padding:20px;margin-top:12px}
+.video-link{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:11px 18px;border-radius:12px;background:var(--t3s);border:1.5px solid var(--t3);color:var(--ink);font-weight:800;text-decoration:none;word-break:break-all;transition:transform .15s ease,box-shadow .15s ease}
+.video-link:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.video-url{margin-top:10px;font-size:.85rem;color:var(--mute);word-break:break-all}
+.meta-note{margin-top:12px;color:var(--mute);font-size:.9rem}
+
+footer{text-align:center;color:var(--mute);font-size:.88rem;border-top:1px solid var(--line);padding-top:20px;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<div class="hero-inner">
+<div class="student-bar">
+<span class="student-pill">Nama: Nurul Rifka Annisa</span>
+<span class="student-pill">NIM: D121251005</span>
+</div>
+<h1>Unrestricted Grammar</h1>
+<p>Tata Bahasa Bebas (Tipe 0) — tingkat paling longgar dalam hierarki Chomsky.</p>
+<div class="hero-foot">
+<span class="rule">α → β</span>
+<a class="btn-video" href="https://drive.google.com/file/d/1V0ZsAVg0arQuAeONq4S-JMwjLwjh0nro/view?usp=sharing" target="_blank" rel="noopener noreferrer">▶ Buka Video Penjelasan</a>
+</div>
+</div>
+</header>
+
+<nav>
+<a href="#apa">1. Apa itu?</a>
+<a href="#beda">2. Bedanya</a>
+<a href="#kerja">3. Cara kerja</a>
+<a href="#mesin">4. Mesin</a>
+<a href="#video">5. Video Penjelasan</a>
+</nav>
+
+<section id="apa" class="t0">
+<h2>1. Apa itu Unrestricted Grammar?</h2>
+<p class="q">What is it?</p>
+<p>Unrestricted Grammar, juga disebut <b>Tata Bahasa Tipe 0</b>, adalah tata bahasa formal dengan batasan paling sedikit. Tata bahasa dipakai sebagai aturan main untuk <i>menghasilkan</i> (generate) himpunan string yang valid dari suatu bahasa. Secara formal, tata bahasa adalah tupel:</p>
+<div class="big">G = (V, Σ, R, S)</div>
+<div class="grid">
+<div class="card t0"><b class="sym">V</b><b>Variables / Non-terminal</b><br><small>Simbol sementara, masih bisa diganti. Biasanya huruf kapital: S, A, B.</small></div>
+<div class="card t1"><b class="sym">Σ</b><b>Terminals</b><br><small>Simbol hasil akhir pembentuk string bahasa. Huruf kecil: a, b, c. Saling lepas dengan V.</small></div>
+<div class="card t2"><b class="sym">R</b><b>Production Rules</b><br><small>Aturan yang mengubah satu rangkaian simbol menjadi rangkaian lain.</small></div>
+<div class="card t3"><b class="sym">S</b><b>Start Symbol</b><br><small>Simbol awal (S ∈ V), titik mula setiap penurunan string.</small></div>
+</div>
+<p>Sebuah tata bahasa disebut <b>unrestricted</b> bila setiap aturan di R berbentuk <code>α → β</code>, dengan syarat:</p>
+<div class="call t0"><b>α ∈ (V ∪ Σ)⁺</b> — string tidak kosong (minimal 1 simbol) dan <b>wajib memuat minimal satu non-terminal</b>. String yang sudah murni terminal tidak boleh diubah lagi.</div>
+<div class="call t2"><b>β ∈ (V ∪ Σ)*</b> — string apa saja: boleh kosong (ε), satu simbol, atau banyak simbol.</div>
+<p>Himpunan semua string terminal yang bisa diturunkan dari S disebut <b>L(G)</b>. Untuk unrestricted grammar, bahasanya adalah <b>Recursively Enumerable Language</b>: ada prosedur komputasi (dimodelkan Turing Machine) yang bisa mengenali anggotanya, tetapi untuk string yang <i>bukan</i> anggota, pengecekan tidak dijamin berhenti.</p>
+</section>
+
+<section id="beda" class="t1">
+<h2>2. Bedanya dengan 3 Grammar Lain</h2>
+<p class="q">What is the difference to the other 3 grammar?</p>
+<p>Hierarki Chomsky punya empat kelas yang bersarang: semakin menuju Tipe 0, aturan makin longgar dan bahasanya makin luas.</p>
+<div class="nest t3" style="--c:var(--t3);--cs:var(--t3s)">
+<div>Tipe 3 — Regular
+<div class="t2" style="border-color:var(--t2);background:var(--t2s)">Tipe 2 — Context-Free
+<div style="border-color:var(--t1);background:var(--t1s)">Tipe 1 — Context-Sensitive
+<div style="border-color:var(--t0);background:var(--t0s)">Tipe 0 — Unrestricted<span>(paling luas)</span></div></div></div></div>
+</div>
+<div class="tw"><table>
+<tr><th>Tipe</th><th>Grammar</th><th>Bentuk aturan</th><th>Automata</th><th>Kelas bahasa</th></tr>
+<tr class="t0"><td><span class="badge">0</span></td><td><b>Unrestricted</b></td><td><code>α → β</code>, α memuat ≥ 1 non-terminal, β bebas (boleh ε)</td><td>Turing Machine (DTM/NDTM)</td><td>Recursively Enumerable</td></tr>
+<tr class="t1"><td><span class="badge">1</span></td><td><b>Context-Sensitive</b></td><td><code>uAv → uγv</code> (γ ≠ ε), plus <code>S → ε</code> bila S tidak muncul di ruas kanan. Non-contracting: |α| ≤ |β|</td><td>Linear Bounded Automaton</td><td>Context-Sensitive</td></tr>
+<tr class="t2"><td><span class="badge">2</span></td><td><b>Context-Free</b></td><td><code>A → γ</code>, tepat satu non-terminal di kiri</td><td>Pushdown Automaton</td><td>Context-Free</td></tr>
+<tr class="t3"><td><span class="badge">3</span></td><td><b>Regular</b></td><td>Right-linear (<code>A → aB</code>, <code>A → a</code>, <code>A → ε</code>) atau left-linear (<code>A → Ba</code>, …)</td><td>Finite Automaton (DFA/NFA)</td><td>Regular</td></tr>
+</table></div>
+<div class="vs">
+<div class="call t3"><b>Vs Regular (Tipe 3).</b> Regular paling terbatas: aturannya linear dan mesinnya Finite Automaton yang hampir tanpa memori. Unrestricted bisa menyeimbangkan jumlah simbol yang berjauhan, memindahkan penanda bolak-balik, dan memanipulasi string secara bebas.</div>
+<div class="call t2"><b>Vs Context-Free (Tipe 2).</b> Di CFG ruas kiri selalu satu non-terminal, jadi penggantian tidak peduli konteks. Cocok untuk struktur bersarang seperti kurung atau sintaks bahasa pemrograman. Di unrestricted, ruas kiri bisa beberapa simbol (misal <code>AB → CD</code>), sehingga suatu simbol baru berubah bila berada dalam konteks tertentu.</div>
+<div class="call t1"><b>Vs Context-Sensitive (Tipe 1).</b> CSG boleh pakai konteks, tapi string hasil tidak boleh lebih pendek (|α| ≤ |β|). Karena itu pengenalannya dibatasi ruang pita sepanjang input (LBA) dan selalu berhenti (decidable). Unrestricted tidak punya syarat itu: β boleh lebih pendek atau kosong, jadi daya komputasinya naik ke Turing Machine, dengan harga masalah keputusan bisa undecidable atau loop tak berujung.</div>
+</div>
+</section>
+
+<section id="kerja" class="t2">
+<h2>3. Bagaimana Aturan Produksinya Bekerja?</h2>
+<p class="q">How the production rule works?</p>
+<p>Aturan produksi bekerja lewat <b>rewriting</b>: menulis ulang sebuah <i>sentential form</i> (string campuran terminal dan non-terminal) langkah demi langkah.</p>
+<div class="steps">
+<div class="step t0"><i>1</i><div><b>Inisialisasi.</b> Mulai dari simbol awal <code>S</code>.</div></div>
+<div class="step t1"><i>2</i><div><b>Cari substring α.</b> Temukan bagian berurutan pada string saat ini yang cocok dengan ruas kiri salah satu aturan. Karena α bisa lebih dari satu simbol, aturan baru berlaku saat kombinasi simbol tertentu berdampingan.</div></div>
+<div class="step t2"><i>3</i><div><b>Ganti dengan β.</b> Substring α diganti β. Simbol di kiri dan kanannya tetap, hanya bergeser jika panjang β berbeda.</div></div>
+<div class="step t3"><i>4</i><div><b>Ulangi.</b> Berhasil bila semua non-terminal sudah hilang dan tersisa string terminal dari Σ.</div></div>
+</div>
+<p><b>Contoh ilustrasi</b> dengan aturan penghapusan <code>XB → X</code> dan <code>aX → a</code>:</p>
+<div class="deriv">
+<span class="m">aXB</span><em>XB → X</em><span>➜</span><span class="m">aX</span><em>aX → a</em><span>➜</span><span class="m">a</span>
+</div>
+<div class="grid">
+<div class="card t0"><b>Mengubah konteks</b><br><small>Simbol hanya berubah jika didampingi simbol tertentu.</small></div>
+<div class="card t1"><b>Bisa menyusut</b><br><small>β boleh lebih pendek atau ε, jadi string bisa mengecil di tengah jalan.</small></div>
+<div class="card t2"><b>Urutan fleksibel</b><br><small>Sering ada beberapa aturan yang bisa dipilih, jalur derivasi bisa bercabang.</small></div>
+</div>
+</section>
+
+<section id="mesin" class="vi">
+<h2>4. Mesin untuk Mengenali Bahasa Ini</h2>
+<p class="q">Are there logical machine to recognize this grammar/language?</p>
+<p>Ada: <b>Turing Machine (TM)</b>, baik deterministik (DTM) maupun non-deterministik (NDTM). Keduanya setara dalam kelas bahasa yang dikenali.</p>
+<div class="tape"><span>⊔</span><span>a</span><span class="h">a</span><span>b</span><span>b</span><span>⊔</span></div>
+<p style="text-align:center;color:var(--mute);margin-top:-4px;font-size:.9rem">Pita tak terbatas, head (ungu) membaca, menulis, lalu bergerak L atau R</p>
+<div class="grid">
+<div class="card t0"><b>Tape (pita)</b><br><small>Sel berurutan, tak terbatas ke kiri dan kanan. Memori baca-tulis yang bebas, beda dengan stack LIFO di PDA.</small></div>
+<div class="card t1"><b>Read/Write head</b><br><small>Membaca sel aktif, menimpa simbol, dan bergerak ke kiri (L), kanan (R), atau diam (S).</small></div>
+<div class="card t2"><b>Finite control</b><br><small>Menyimpan state dan mengikuti fungsi transisi δ(state, simbol) → (state baru, simbol tulis, arah).</small></div>
+</div>
+<h3 style="margin:22px 0 8px">Dua cara pandang</h3>
+<div class="call t3"><b>A. Recognizer / acceptor.</b> String w ditaruh di pita, head mulai dari awal, lalu mesin menulis ulang dan bergerak langkah demi langkah.
+<br>✅ Jika w ∈ L(G): mesin akhirnya mencapai <b>accept state</b>.
+<br>❌ Jika w ∉ L(G): mesin bisa masuk <b>reject state</b>, atau <b>loop selamanya</b>. Inilah ciri bahasa recursively enumerable, beda dengan bahasa decidable yang selalu berhenti.</div>
+<div class="call vi"><b>B. Simulator aturan grammar.</b> Sebuah NDTM menirukan derivasi:
+<br>1) tulis S di pita; 2) pilih secara non-deterministik posisi dan aturan α → β yang cocok; 3) ganti α dengan β (geser isi pita bila panjangnya beda); 4) ulangi sampai hanya terminal, lalu bandingkan dengan input. Cocok berarti accept.</div>
+</section>
+
+<section id="video" class="t3">
+<h2>5. Video Penjelasan</h2>
+<p class="q">Penjelasan lisan (maksimal 15 menit)</p>
+<div class="video-box">
+<b>Link Video Penjelasan:</b>
+<div>
+<a class="video-link" href="https://drive.google.com/file/d/1V0ZsAVg0arQuAeONq4S-JMwjLwjh0nro/view?usp=sharing" target="_blank" rel="noopener noreferrer">https://drive.google.com/file/d/1V0ZsAVg0arQuAeONq4S-JMwjLwjh0nro/view?usp=sharing</a>
+</div>
+<p class="meta-note">Catatan: Pastikan akses link video sudah diatur publik atau siapa saja yang memiliki link dapat melihatnya.</p>
+</div>
+</section>
+
+<footer>
+<b>Nurul Rifka Annisa</b> · NIM: <b>D121251005</b> · Unrestricted Grammar (Tipe 0)
+</footer>
+</main>
+</body>
+</html>
